@@ -59,3 +59,12 @@ Repository
 This repository contains the current web application.
 
 Built independently by Avani Mittal.
+
+
+<img width="1917" height="870" alt="image" src="https://github.com/user-attachments/assets/1c1f1b00-56d8-4711-8c98-c5b6f24f2963" />
+<img width="1916" height="867" alt="image" src="https://github.com/user-attachments/assets/5d2d8888-401d-4b63-90bf-4a461cd0928a" />
+<img width="1917" height="877" alt="image" src="https://github.com/user-attachments/assets/b2000dd5-2022-4d52-91ce-0a3e034b35a6" />
+<img width="1917" height="871" alt="image" src="https://github.com/user-attachments/assets/919004fc-0dfb-4a21-8cca-5d2a6270d0e1" />
+<img width="1917" height="872" alt="image" src="https://github.com/user-attachments/assets/1093e464-2574-4c24-bdbf-700a297eeeb2" />
+<img width="1912" height="928" alt="image" src="https://github.com/user-attachments/assets/3c58527c-291f-4856-95a6-16411a483156" />
+<img width="1911" height="865" alt="image" src="https://github.com/user-attachments/assets/6f433065-2ebb-4265-9566-01d7bf6b39bc" />
