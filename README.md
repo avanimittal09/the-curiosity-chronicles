@@ -1,51 +1,61 @@
-Making student research more accessible, collaborative, and discoverable.
+A space for students to explore, develop, and share research.
 
-The Curiosity Chronicles (TCC) is a student-led initiative and web platform designed to help students move from being curious about research to actually pursuing it.
+**Why I built this**
 
-The idea emerged from a simple observation: many students are interested in research but have little idea where to begin, how to find collaborators, or how to develop an initial idea into a meaningful project.
+Research can feel inaccessible long before the actual work begins. Students have questions and ideas, but often lack the guidance, resources, or community to take the first step.
 
-In a survey of 82 students, 56 reported having considered research but either not started or being unsure how to proceed. TCC is my attempt to address that gap.
+I started The Curiosity Chronicles (TCC) to make that first step easier.
 
-The Four Pillars
+In a survey of 82 students, 56 said they had considered research but hadn't started or weren't sure how to begin. I wanted to build something in response.
 
-TCC is built around four interconnected ideas:
+**What is TCC?**
 
-Discover — Explore research opportunities, topics, and ideas across disciplines.
+TCC is a student-focused research platform built around four core areas:
 
-Create & Share — Develop research ideas and share projects with a wider student community.
 
-Collaborate — Find other students with complementary interests and skills.
 
-Develop — Access guidance and resources to help turn early-stage curiosity into structured research.
+*Discover*
 
-Building the Platform
+Find research topics, opportunities, and inspiration.
 
-I'm developing TCC as a full-stack web application.
+*Create & Share*
 
-Current technology stack:
+Develop ideas and share ongoing projects.
 
-React — Frontend architecture and interactive UI
+*Collaborate*
 
-Vite — Development and build tooling
+Connect with students who share research interests.
 
-Supabase — Authentication, database, and session management
+*Develop*
 
-Claude API — Being explored for preliminary AI-assisted evaluation of research submissions
+Find guidance and resources to take projects further.
 
-Implemented functionality includes:
+**Inside the project**
 
-Interactive frontend and navigation
+Current features
 
-Research categories and discovery workflows
+Interactive React frontend
 
-Submission forms capturing project titles, disciplines, abstracts, and development stages
+Research categories and navigation
 
-Supabase integration for authentication and data storage
+Research submission workflows
 
-Development
+Submission data including title, discipline, abstract, and project stage
 
-TCC is currently an evolving prototype. I'm working on refining its core workflows, exploring AI-assisted feedback for submissions, and gathering feedback from researchers and students.
+Supabase authentication and database integration
 
-The long-term goal is to make research feel less like an opportunity reserved for students who already know where to look, and more like something anyone with a question can begin exploring.
+**Technology**
 
-Built independently by a student interested in the intersection of technology, education, and research.
+React · Vite · Supabase · Claude API (exploration)
+
+**Development**
+
+TCC is currently in active prototype development. I'm refining the platform's workflows, exploring AI-assisted preliminary feedback, and seeking input from researchers.
+
+
+
+Repository
+
+This repository contains the current web application.
+
+Built independently by Avani Mittal.
