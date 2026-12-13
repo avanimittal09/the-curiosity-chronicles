@@ -1,479 +1,123 @@
-
 import { useEffect, useState } from "react";
-import "./App.css";
+import { Routes, Route, Link, Navigate, useNavigate, useLocation } from "react-router-dom";
+import Home from "./pages/Home";
+import Explore from "./pages/Explore";
+import TopicPage from "./pages/TopicPage";
+import Dashboard from "./pages/Dashboard";
+import ResearchWithMe from "./pages/ResearchWithMe";
+import FusionSimulation from "./pages/FusionSimulation";
 import { supabase } from "./supabaseClient";
+import "./App.css";
 
-const disciplines = [
-  {
-    number: "01",
-    name: "Natural Sciences",
-    description: "Explore the systems, patterns, and phenomena that shape our natural world.",
-    subjects: "Biology · Chemistry · Physics",
-  },
-  {
-    number: "02",
-    name: "Technology & Computing",
-    description: "Build, experiment, and investigate the technologies shaping tomorrow.",
-    subjects: "Computer Science · AI · Engineering",
-  },
-  {
-    number: "03",
-    name: "Mathematics",
-    description: "Discover the structures, relationships, and ideas behind complex problems.",
-    subjects: "Pure Mathematics · Statistics · Applied Mathematics",
-  },
-  {
-    number: "04",
-    name: "Social Sciences",
-    description: "Understand people, societies, behaviour, and the world we share.",
-    subjects: "Psychology · Economics · Sociology",
-  },
-  {
-    number: "05",
-    name: "Environment",
-    description: "Investigate our planet and the challenges facing its future.",
-    subjects: "Climate · Ecology · Sustainability",
-  },
-  {
-    number: "06",
-    name: "Interdisciplinary",
-    description: "Follow questions that cross boundaries and connect different fields.",
-    subjects: "Research across disciplines",
-  },
-];
-
-const journey = [
-  {
-    number: "01",
-    title: "Find your spark",
-    description: "Start with a question that genuinely interests you. Explore an idea, identify a problem, or follow something you want to understand.",
-  },
-  {
-    number: "02",
-    title: "Share the process",
-    description: "Document your thinking, methods, experiments, and discoveries. Research is about the process, not just the final result.",
-  },
-  {
-    number: "03",
-    title: "Go further together",
-    description: "Connect with a community of curious students, exchange perspectives, and find new directions for your work.",
-  },
-];
-
-const stages = [
-  {
-    number: "01",
-    title: "An early idea",
-    description: "A question taking shape. A hypothesis waiting to be explored.",
-  },
-  {
-    number: "02",
-    title: "Work in progress",
-    description: "Experiments underway, evidence being gathered, and ideas evolving.",
-  },
-  {
-    number: "03",
-    title: "A completed study",
-    description: "A finished investigation, with findings, reflections, and limitations.",
-  },
-];
-
-function App() {
-  const [session, setSession] = useState(null);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [authMode, setAuthMode] = useState("login");
+function AuthPage({ mode }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isSignup = mode === "signup";
+  const returnTo = location.state?.from;
+  const destination = returnTo?.pathname
+    ? `${returnTo.pathname}${returnTo.search || ""}${returnTo.hash || ""}`
+    : "/dashboard";
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [authMessage, setAuthMessage] = useState("");
-  const [authSubmitting, setAuthSubmitting] = useState(false);
-  const [formMessage, setFormMessage] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    let isMounted = true;
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (isMounted) {
-        setSession(session);
-        setAuthLoading(false);
-      }
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setAuthLoading(false);
-    });
-
-    return () => {
-      isMounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
-  async function handleAuthSubmit(event) {
-    event.preventDefault();
-    setAuthSubmitting(true);
-    setAuthMessage("");
-
+  async function handleSubmit(event) {
+    event.preventDefault(); setError(""); setMessage(""); setLoading(true);
     try {
-      if (authMode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin,
-          },
+      if (isSignup) {
+        const { data, error: authError } = await supabase.auth.signUp({
+          email: email.trim(), password,
+          options: { data: { display_name: name.trim() } },
         });
-
-        if (error) throw error;
-
-        setAuthMessage(
-          data.session
-            ? "Account created successfully!"
-            : "Account created. Please check your email to verify your account."
-        );
+        if (authError) throw authError;
+        if (data.session) navigate(destination, { replace: true });
+        else setMessage("Your account has been created. Check your email to confirm it, then log in.");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) throw error;
-        setAuthMessage("Login successful!");
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (authError) throw authError;
+        navigate(destination, { replace: true });
       }
-    } catch (error) {
-      setAuthMessage(error.message);
-    } finally {
-      setAuthSubmitting(false);
-    }
+    } catch (err) { setError(err.message || "Something went wrong. Please try again."); }
+    finally { setLoading(false); }
   }
 
-  function closeMenu() {
-    setMenuOpen(false);
-  }
-
-  async function handleSubmission(event) {
-    event.preventDefault();
-
-    const form = event.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
-
-    setFormMessage("Submitting your research...");
-
-    try {
-      const { error } = await supabase
-        .from("research_submissions")
-        .insert({
-          userid: session.user.id,
-          title: data.title,
-          discipline: data.category,
-          abstract: data.abstract,
-          research_stage: data.stage,
-          status: "pending",
-        });
-
-      if (error) throw error;
-
-      setFormMessage("Your research has been submitted successfully!");
-      form.reset();
-    } catch (error) {
-      console.error("Submission error:", error);
-      setFormMessage("Unable to submit your research. Please try again.");
-    }
-  }
-
-  return (
-    <>
-      <header className="site-header">
-        <a className="brand" href="#home" onClick={closeMenu}>
-          <span className="brand-mark">C</span>
-          <span className="brand-name">
-            The Curiosity Chronicles
-            <small>Youth Research Initiative</small>
-          </span>
-        </a>
-
-        <button
-          className="menu-toggle"
-          aria-label="Toggle navigation"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          ☰
-        </button>
-
-        <nav className={menuOpen ? "open" : ""}>
-          <a href="#mission" onClick={closeMenu}>Our mission</a>
-          <a href="#disciplines" onClick={closeMenu}>Explore fields</a>
-          <a href="#journey" onClick={closeMenu}>How it works</a>
-          <a href="#stages" onClick={closeMenu}>Research stages</a>
-          <a className="nav-cta" href="#submit" onClick={closeMenu}>
-            {session ? "Submit research" : "Get involved"}
-          </a>
-        </nav>
-      </header>
-
-      <main>
-        <section className="hero" id="home">
-          <div className="hero-copy">
-            <p className="eyebrow">A space for student-led discovery</p>
-            <h1>Big questions.<br /><em>Real beginnings.</em></h1>
-            <p className="hero-text">
-              An independent space for young researchers to explore ideas,
-              share discoveries, and take their curiosity further.
-            </p>
-            <div className="hero-actions">
-              <a className="button primary" href="#disciplines">
-                Explore research <span>↗</span>
-              </a>
-              <a className="text-link" href="#submit">
-                Share your work <span>→</span>
-              </a>
-            </div>
-            <p className="hero-note">For the curious, the experimental, and the not-yet-figured-out.</p>
-          </div>
-
-          <div className="hero-feature">
-            <div className="feature-topline">
-              <span> A QUESTION TO CONSIDER</span>
-              <span>VOL. 01</span>
-            </div>
-            <div className="feature-content">
-              <span className="feature-symbol">✳</span>
-              <p className="feature-label">Environmental science</p>
-              <h2>What if the smallest changes could reshape our environment?</h2>
-              <p>
-                Every meaningful discovery begins somewhere. Often, with a
-                question no one has thought to ask.
-              </p>
-            </div>
-            <div className="feature-footer">
-              <span>FOLLOW YOUR CURIOSITY</span>
-              <span>↗</span>
-            </div>
-          </div>
-          <span className="hero-index">01 — 06</span>
-        </section>
-
-        <section className="mission-banner" id="mission">
-          <div className="mission-mark">“</div>
-          <div>
-            <p className="eyebrow light">Why we exist</p>
-            <h2>Research opportunities shouldn't be limited by university affiliation.</h2>
-            <p>
-              We believe meaningful questions can come from anywhere. The
-              Curiosity Chronicles exists to give student-led research the
-              space, visibility, and community it deserves.
-            </p>
-          </div>
-          <span className="mission-side-note">A MORE OPEN RESEARCH COMMUNITY</span>
-        </section>
-
-        <section className="section disciplines-section" id="disciplines">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Explore the possibilities</p>
-              <h2>Curiosity has no single discipline.</h2>
-            </div>
-            <p className="section-intro">
-              Whether your interests lie in the natural world, technology,
-              or human behaviour, there's room to explore.
-            </p>
-          </div>
-
-          <div className="discipline-grid">
-            {disciplines.map((item) => (
-              <article className="discipline-card" key={item.number}>
-                <div className="card-topline">
-                  <span>{item.number}</span>
-                  <span className="card-arrow">↗</span>
-                </div>
-                <h3>{item.name}</h3>
-                <p>{item.description}</p>
-                <span className="subject-list">{item.subjects}</span>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="journey-section" id="journey">
-          <div className="journey-heading">
-            <p className="eyebrow light">The research journey</p>
-            <h2>Every discovery<br /><em>starts somewhere.</em></h2>
-            <p>
-              Research isn't a straight line. It's a process of asking,
-              testing, learning, and asking better questions.
-            </p>
-          </div>
-          <div className="journey-list">
-            {journey.map((item) => (
-              <article className="journey-item" key={item.number}>
-                <span className="journey-number">{item.number}</span>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </div>
-                <span className="journey-arrow">↗</span>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="section stages-section" id="stages">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Wherever you are in the process</p>
-              <h2>There's more than one way to begin.</h2>
-            </div>
-            <p className="section-intro">
-              You don't need a finished paper to have something worth sharing.
-              We value the process as much as the outcome.
-            </p>
-          </div>
-
-          <div className="stage-grid">
-            {stages.map((item) => (
-              <article className="stage-card" key={item.number}>
-                <span className="stage-number">{item.number}</span>
-                <div className="stage-line" />
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="recognition-section">
-          <div className="recognition-art">
-            <span className="recognition-star">✳</span>
-            <span className="recognition-orbit orbit-a" />
-            <span className="recognition-orbit orbit-b" />
-            <span className="recognition-caption">IDEAS DESERVE<br />TO BE SEEN</span>
-          </div>
-          <div className="recognition-copy">
-            <p className="eyebrow">A place for your work</p>
-            <h2>The next generation of discoveries deserves an audience.</h2>
-            <p>
-              Your research doesn't have to change the world to matter.
-              It deserves to be explored, communicated, and taken seriously.
-            </p>
-          </div>
-        </section>
-
-        <section className="closing-section">
-          <p className="eyebrow light">Your question is a beginning</p>
-          <h2>The next generation of discoveries should have a place to begin.</h2>
-          <a className="button lime-button" href="#submit">
-            Start with your question <span>↗</span>
-          </a>
-          <span className="closing-decoration">?</span>
-        </section>
-
-        <section className="submit-section" id="submit">
-          <div className="submit-copy">
-            <p className="eyebrow">Contribute</p>
-            <h2>Have a question worth investigating?</h2>
-            <p>
-              Share a research summary with the Curiosity Chronicles.
-              Tell us what you're exploring, how you're approaching it,
-              and what you've discovered so far.
-            </p>
-            <p className="submit-note">
-              Ideas, ongoing investigations, and completed studies are welcome.
-            </p>
-          </div>
-
-          <form className="submission-form" onSubmit={handleSubmission}>
-            <h3>Research submission</h3>
-            <label>
-              Research title
-              <input
-                name="title"
-                required
-                minLength="5"
-                maxLength="120"
-                placeholder="A clear, specific title"
-              />
-            </label>
-
-            <label>
-              Discipline
-              <select name="category" required defaultValue="">
-                <option value="" disabled>Choose a discipline</option>
-                <option>Biology</option>
-                <option>Physics</option>
-                <option>Chemistry</option>
-                <option>Computer Science</option>
-                <option>Environmental Science</option>
-                <option>Mathematics</option>
-                <option>Social Sciences</option>
-                <option>Other</option>
-              </select>
-            </label>
-
-            <label>
-              Abstract
-              <textarea
-                name="abstract"
-                required
-                minLength="40"
-                maxLength="1200"
-                rows="5"
-                placeholder="Summarize your question, approach, and findings."
-              />
-            </label>
-
-            <label>
-              Research stage
-              <select name="stage" required defaultValue="">
-                <option value="" disabled>Choose one</option>
-                <option>Idea / proposal</option>
-                <option>In progress</option>
-                <option>Completed</option>
-              </select>
-            </label>
-
-            <label className="check">
-              <input type="checkbox" name="permission" required />
-              <span>
-                I confirm this is my work or that I have permission to submit it,
-                and I have not included private information.
-              </span>
-            </label>
-
-            <button className="button primary" type="submit">
-              Submit research <span>↗</span>
-            </button>
-            <p className="form-message" role="status">{formMessage}</p>
-            <p className="fine-print">
-              Do not submit sensitive or confidential information.
-            </p>
-          </form>
-        </section>
-      </main>
-
-      <footer className="site-footer">
-        <a className="brand footer-brand" href="#home">
-          <span className="brand-mark">C</span>
-          <span className="brand-name">
-            The Curiosity Chronicles
-            <small>Youth Research Initiative</small>
-          </span>
-        </a>
-        <p>Built around questions. Guided by evidence.</p>
-        <div className="footer-links">
-          <a href="#mission">Our mission</a>
-          <a href="#disciplines">Explore</a>
-          <a href="#submit">Contribute</a>
-        </div>
-        <span className="copyright">
-          © {new Date().getFullYear()} The Curiosity Chronicles
-        </span>
-      </footer>
-    </>
-  );
+  return <main className="auth-page">
+    <Link to="/" className="auth-wordmark"><span>✳</span> THE CURIOSITY CHRONICLES</Link>
+    <section className="auth-panel">
+      <p className="auth-eyebrow">{isSignup ? "A NEW CHAPTER" : "GOOD TO HAVE YOU BACK"}</p>
+      <h1>{isSignup ? <>Curiosity looks<br/><em>good on you.</em></> : <>Pick up where<br/><em>you left off.</em></>}</h1>
+      <p className="auth-description">{isSignup ? "Make a space for your questions, unfinished ideas and discoveries." : "Your questions and explorations are waiting."}</p>
+      <form className="auth-form" onSubmit={handleSubmit}>
+        {isSignup && <label>Your name<input value={name} onChange={e=>setName(e.target.value)} placeholder="What should we call you?" autoComplete="name" required /></label>}
+        <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required /></label>
+        <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters" minLength={6} autoComplete={isSignup?"new-password":"current-password"} required /></label>
+        {!isSignup && <div className="auth-forgot"><Link to="/forgot-password">Forgot your password?</Link></div>}
+        {error && <p className="auth-error">{error}</p>}{message && <p className="auth-message">{message}</p>}
+        <button className="auth-submit" disabled={loading}>{loading?"One moment…":isSignup?"Create your account":"Log in"}<span>↗</span></button>
+      </form>
+      <p className="auth-switch">{isSignup?"Already have an account?":"New around here?"} <Link to={isSignup?"/login":"/signup"}>{isSignup?"Log in":"Create an account"}</Link></p>
+      <p className="auth-footnote">Your drafts are yours. You decide what becomes public.</p>
+    </section>
+    <footer className="auth-footer">THE CURIOSITY CHRONICLES · EXPLORE. RESEARCH. BELONG.</footer>
+  </main>;
 }
 
-export default App;
+function RequireAuth({ children }) {
+  const [session, setSession] = useState(null);
+  const [checking, setChecking] = useState(true);
+  const location = useLocation();
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({data,error}) => { if(active){setSession(error?null:data.session);setChecking(false);} });
+    const {data:{subscription}} = supabase.auth.onAuthStateChange((_event,current) => { if(active){setSession(current);setChecking(false);} });
+    return () => {active=false;subscription.unsubscribe();};
+  }, []);
+  if (checking) return <div className="route-loading">Opening your corner of TCC…</div>;
+  if (!session) return <Navigate to="/login" replace state={{from:location}} />;
+  return children;
+}
+
+function ResetPassword() {
+  const navigate = useNavigate();
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  async function submit(event) {
+    event.preventDefault(); setError("");
+    if (password.length < 6) { setError("Use at least 6 characters."); return; }
+    if (password !== confirm) { setError("Those passwords don't match."); return; }
+    setLoading(true);
+    const { error: updateError } = await supabase.auth.updateUser({ password });
+    setLoading(false);
+    if (updateError) setError(updateError.message);
+    else navigate("/dashboard", { replace: true });
+  }
+  return <main className="auth-page"><Link to="/" className="auth-wordmark">✳ THE CURIOSITY CHRONICLES</Link><section className="auth-panel"><p className="auth-eyebrow">A FRESH START</p><h1>A new<br/><em>password.</em></h1><form className="auth-form" onSubmit={submit}><label>New password<input type="password" minLength={6} required value={password} onChange={e=>setPassword(e.target.value)}/></label><label>Confirm password<input type="password" minLength={6} required value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>{error&&<p className="auth-error">{error}</p>}<button className="auth-submit" disabled={loading}>{loading?"Updating…":"Save new password"} ↗</button></form></section></main>;
+}
+
+function ForgotPassword() {
+  const [email,setEmail]=useState(""); const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [loading,setLoading]=useState(false);
+  async function submit(e){e.preventDefault();setLoading(true);setError("");setMessage("");const {error:err}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}/reset-password`});if(err)setError(err.message);else setMessage("If an account exists for that email, a reset link is on its way.");setLoading(false);}
+  return <main className="auth-page"><Link to="/" className="auth-wordmark">✳ THE CURIOSITY CHRONICLES</Link><section className="auth-panel"><p className="auth-eyebrow">A SMALL DETOUR</p><h1>Forgotten<br/><em>your key?</em></h1><p className="auth-description">Enter your account email and we'll send you a way back in.</p><form className="auth-form" onSubmit={submit}><label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>{error&&<p className="auth-error">{error}</p>}{message&&<p className="auth-message">{message}</p>}<button className="auth-submit" disabled={loading}>{loading?"Sending…":"Send reset link"} ↗</button></form><p className="auth-switch"><Link to="/login">Back to login</Link></p></section></main>;
+}
+
+export default function App() {
+  return <Routes>
+    <Route path="/" element={<Home/>}/>
+    <Route path="/explore" element={<Explore/>}/>
+    <Route path="/discover/:slug" element={<TopicPage/>}/>
+    <Route path="/login" element={<AuthPage mode="login"/>}/>
+    <Route path="/signup" element={<AuthPage mode="signup"/>}/>
+    <Route path="/forgot-password" element={<ForgotPassword/>}/>
+    <Route path="/reset-password" element={<ResetPassword/>}/>
+    <Route path="/dashboard" element={<RequireAuth><Dashboard/></RequireAuth>}/>
+    <Route path="/profile" element={<RequireAuth><div className="coming-soon"><h1>Your profile</h1><p>Profile editing is being built.</p><Link to="/dashboard">Back to feed ↗</Link></div></RequireAuth>}/>
+    <Route path="/research-with-me" element={<RequireAuth><ResearchWithMe/></RequireAuth>}/>
+    <Route path="/research-with-me/fusion-challenge" element={<RequireAuth><FusionSimulation/></RequireAuth>}/>
+    <Route path="*" element={<main className="coming-soon"><h1>Not found.</h1><Link to="/">Return to TCC ↗</Link></main>}/>
+  </Routes>;
+}

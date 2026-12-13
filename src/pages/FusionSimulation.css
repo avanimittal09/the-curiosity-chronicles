@@ -1,0 +1,218 @@
+
+/* FUSION CHALLENGE */
+
+.fusion-stage {
+  min-height: 100vh;
+  background: #f6f5ed;
+  color: #193b30;
+  padding: 0 7%;
+  font-family: "DM Sans", sans-serif;
+}
+
+.fusion-nav {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #d9dfd3;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+}
+
+.fusion-nav a {
+  color: #285b46;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.fusion-hero {
+  max-width: 850px;
+  padding: 90px 0 55px;
+}
+
+.fusion-eyebrow {
+  color: #8b684d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.fusion-hero h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(42px, 6vw, 76px);
+  line-height: 1.05;
+  font-weight: 400;
+  margin: 22px 0;
+}
+
+.fusion-hero > p:last-child {
+  max-width: 620px;
+  color: #66766b;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.fusion-progress {
+  display: flex;
+  gap: 25px;
+  overflow-x: auto;
+  padding: 22px 0;
+  border-top: 1px solid #d9dfd3;
+  border-bottom: 1px solid #d9dfd3;
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #929b8f;
+}
+
+.fusion-progress .active {
+  color: #285b46;
+  font-weight: 800;
+}
+
+.fusion-content {
+  max-width: 900px;
+  margin: 75px auto;
+}
+
+.fusion-content > h2,
+.fusion-notebook h2,
+.fusion-checkpoint h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(27px, 4vw, 42px);
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 15px 0 22px;
+}
+
+.fusion-content > p:not(.fusion-eyebrow),
+.fusion-notebook p:not(.fusion-eyebrow),
+.fusion-checkpoint > p:not(.fusion-eyebrow) {
+  color: #657469;
+  line-height: 1.9;
+  font-size: 15px;
+}
+
+.fusion-concept-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 42px 0;
+}
+
+.fusion-concept-grid article {
+  background: #e8ede3;
+  padding: 28px;
+  border: 1px solid #dce4d7;
+}
+
+.fusion-concept-grid article > span {
+  color: #9a7657;
+  font-size: 12px;
+}
+
+.fusion-concept-grid h3,
+.fusion-feedback h3 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 21px;
+}
+
+.fusion-concept-grid p {
+  color: #657469;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.fusion-notebook {
+  background: #193b30;
+  color: #f6f5ed;
+  padding: 45px;
+  margin: 55px 0;
+}
+
+.fusion-notebook .fusion-eyebrow {
+  color: #c6d99b;
+}
+
+.fusion-notebook p:not(.fusion-eyebrow) {
+  color: #d4ded3;
+}
+
+.fusion-checkpoint {
+  padding: 40px;
+  border: 1px solid #d9dfd3;
+  background: #fffefa;
+  margin: 55px 0 90px;
+}
+
+.fusion-options {
+  display: grid;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.fusion-option {
+  text-align: left;
+  padding: 18px 20px;
+  background: #f6f5ed;
+  border: 1px solid #d9dfd3;
+  color: #193b30;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.5;
+  transition: 0.2s ease;
+}
+
+.fusion-option:hover,
+.fusion-option.selected {
+  border-color: #285b46;
+  background: #e8ede3;
+}
+
+.fusion-submit {
+  background: #285b46;
+  color: white;
+  border: none;
+  padding: 15px 23px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.fusion-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fusion-feedback {
+  margin-top: 25px;
+  padding: 22px;
+  background: #f5e9df;
+  color: #684d3d;
+  line-height: 1.7;
+}
+
+.fusion-feedback.correct {
+  background: #e8ede3;
+  color: #285b46;
+}
+
+@media (max-width: 700px) {
+  .fusion-stage {
+    padding: 0 5%;
+  }
+
+  .fusion-concept-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fusion-notebook,
+  .fusion-checkpoint {
+    padding: 25px;
+  }
+
+  .fusion-hero {
+    padding-top: 60px;
+  }
+}
