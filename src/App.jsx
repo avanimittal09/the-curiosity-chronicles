@@ -3,6 +3,7 @@ import { Routes, Route, Link, Navigate, useNavigate, useLocation } from "react-r
 import Home from "./pages/Home";
 import Explore from "./pages/Explore";
 import TopicPage from "./pages/TopicPage";
+import ResearchSparkPage from "./pages/ResearchSparkPage";
 import Dashboard from "./pages/Dashboard";
 import ResearchWithMe from "./pages/ResearchWithMe";
 import FusionSimulation from "./pages/FusionSimulation";
@@ -110,6 +111,7 @@ export default function App() {
     <Route path="/" element={<Home/>}/>
     <Route path="/explore" element={<Explore/>}/>
     <Route path="/discover/:slug" element={<TopicPage/>}/>
+    <Route path="/spark/:slug" element={<ResearchSparkPage/>}/>
     <Route path="/login" element={<AuthPage mode="login"/>}/>
     <Route path="/signup" element={<AuthPage mode="signup"/>}/>
     <Route path="/forgot-password" element={<ForgotPassword/>}/>
