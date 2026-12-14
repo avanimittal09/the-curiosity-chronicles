@@ -6,6 +6,7 @@ import TopicPage from "./pages/TopicPage";
 import ResearchSparkPage from "./pages/ResearchSparkPage";
 import Dashboard from "./pages/Dashboard";
 import CommunityHome from "./pages/CommunityHome";
+import CommunityDiscussion from "./pages/CommunityDiscussion";
 import ResearchWithMe from "./pages/ResearchWithMe";
 import FusionSimulation from "./pages/FusionSimulation";
 import { supabase } from "./supabaseClient";
@@ -119,6 +120,7 @@ export default function App() {
     <Route path="/reset-password" element={<ResetPassword/>}/>
     <Route path="/dashboard" element={<RequireAuth><Dashboard/></RequireAuth>}/>
     <Route path="/community" element={<RequireAuth><CommunityHome/></RequireAuth>}/>
+    <Route path="/community/discussion/:id" element={<RequireAuth><CommunityDiscussion/></RequireAuth>}/>
     <Route path="/profile" element={<RequireAuth><div className="coming-soon"><h1>Your profile</h1><p>Profile editing is being built.</p><Link to="/dashboard">Back to feed ↗</Link></div></RequireAuth>}/>
     <Route path="/research-with-me" element={<RequireAuth><ResearchWithMe/></RequireAuth>}/>
     <Route path="/research-with-me/fusion-challenge" element={<RequireAuth><FusionSimulation/></RequireAuth>}/>
