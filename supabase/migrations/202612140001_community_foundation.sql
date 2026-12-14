@@ -123,7 +123,13 @@ create policy "Students can join public communities" on public.community_members
 for insert to authenticated
 with check (
   user_id = auth.uid()
-  and role = 'member'
+  and (
+    role = 'member'
+    or (role = 'host' and exists (
+      select 1 from public.communities owned
+      where owned.id = community_id and owned.created_by = auth.uid()
+    ))
+  )
   and exists (
     select 1 from public.communities c
     where c.id = community_id and c.visibility = 'public'
