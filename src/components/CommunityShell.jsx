@@ -4,6 +4,7 @@ import "./CommunityShell.css";
 
 const navigation = [
   { label: "Home", path: "/dashboard", symbol: "⌂" },
+  { label: "Community", path: "/community", symbol: "◎" },
   { label: "Explore", path: "/explore", symbol: "⌕" },
   { label: "Research With Me", path: "/research-with-me", symbol: "✳" },
 ];
