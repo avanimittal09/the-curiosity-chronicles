@@ -113,11 +113,7 @@ export default function CommunityHome() {
   }
 
   useEffect(() => {
-    let active = true;
-    (async () => {
-      await load();
-    })();
-    return () => { active = false; };
+    load();
   }, []);
 
   const joinedIds = useMemo(() => new Set(memberships.map(item => item.community_id)), [memberships]);
